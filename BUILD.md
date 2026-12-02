@@ -123,3 +123,28 @@ live browser in this session.
 - Related work: `~/workspace/giwa-farm/pabal-agent/` (Vercel deploy pattern),
   `~/workspace/giwa-farm/ammora.py` (Season 2 API client), pool ABI at
   `~/workspace/giwa-farm/arl-pool-abi.json`.
+
+## Vercel fix (2026-12-02 ~19:45 WIB)
+
+First deploy served the static UI but every `/api/*` route returned Vercel's
+generic 404: Vercel treated the project as static-only because there was no
+`api/` directory and no `vercel.json` — the standalone `server.mjs` never runs
+on Vercel. (The pabal-agent project works at root routes only because its
+`api/` + `vercel.json` make Vercel treat it as a Node project; do not rely on
+`server.mjs` running on Vercel.)
+
+Fix: the SDK logic moved to `lib/ammora.js` (shared, exported handlers);
+`server.mjs` is now a thin local-dev wrapper; each API route is a Vercel
+serverless function under `api/` (`health`, `deployment`, `configs`,
+`config/[id]`, `tamm`, `preview-config`, `quote`) plus `vercel.json`
+(maxDuration 60 for the slow reads, 30/10 for the rest, memory 128).
+`public/` is still served statically by Vercel.
+
+Also: `handleConfigs` now reads in parallel batches of 8 — the sequential
+version took ~45s cold (too close to the 60s serverless limit); batched it
+takes ~18s cold, and warm calls hit the 5-min cache.
+
+Verified 2026-12-02 via a mock req/res harness over all 7 api/ wrappers:
+health/deployment/tamm/config/10/configs/preview-config → 200, config/6 →
+500 quarantine, bad curve → 500. Same handlers as the standalone server,
+which was re-verified with `curl` after the refactor.

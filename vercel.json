@@ -1,0 +1,1 @@
+{"functions":{"api/config/[id].js":{"maxDuration":60,"memory":128},"api/configs.js":{"maxDuration":60,"memory":128},"api/deployment.js":{"maxDuration":60,"memory":128},"api/health.js":{"maxDuration":10,"memory":128},"api/preview-config.js":{"maxDuration":30,"memory":128},"api/quote.js":{"maxDuration":30,"memory":128},"api/tamm.js":{"maxDuration":10,"memory":128}}}
