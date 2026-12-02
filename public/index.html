@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ammora Pad — Launchpad on GIWA Sepolia</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo">A</div>
+    <div>
+      <h1>Ammora Pad</h1>
+      <p>Launchpad on GIWA Sepolia · built with the Ammora SDK</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <span class="pill" id="net-pill">GIWA Sepolia · chain 91342</span>
+    <button id="connect-btn" class="btn primary">Connect wallet</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <h2>Launch a token the Ammora way.</h2>
+    <p>Pick a reviewed Config template, set your team recipients, preview the
+    full launch economics — curve, graduation reserves, fees — and review the
+    exact create calldata before anything touches the chain. This app never
+    sends a transaction and never asks for a private key.</p>
+    <div class="hero-cards">
+      <div class="card" id="deploy-card"><h3>Deployment</h3><p class="muted">Loading…</p></div>
+      <div class="card" id="tamm-card"><h3>$tAMM · live market</h3><p class="muted">Loading…</p></div>
+      <div class="card"><h3>Wallet</h3><p id="wallet-line" class="muted">Not connected — connect MetaMask to prefill your addresses.</p></div>
+    </div>
+  </section>
+
+  <div class="warn" id="config6-warn">⚠️ Config 6 is quarantined by Ammora's graduation-readiness notice — it is
+  excluded from the templates below and must not be used for new launches.</div>
+
+  <section>
+    <h2>1 · Config templates</h2>
+    <p class="muted">Reviewed V4 Configs on the GIWA registry. A template sets the curve,
+    fees, vesting and graduation policy — your launch inherits it and only
+    changes the four team recipients plus supply and threshold.</p>
+    <div id="templates"><p class="muted">Loading templates…</p></div>
+  </section>
+
+  <section>
+    <h2>2 · Author your launch Config <span class="tag">preview only</span></h2>
+    <form id="author-form">
+      <div class="grid">
+        <label>Template
+          <select id="f-template"></select>
+        </label>
+        <label>Token name <span class="muted">(for your launch metadata)</span>
+          <input id="f-name" value="My Launch" maxlength="60">
+        </label>
+        <label>Token symbol
+          <input id="f-symbol" value="MYL" maxlength="12">
+        </label>
+        <label>Sale supply <span class="muted">(raw base units; 9 decimals → 1,000,000 tokens = 1000000000000000)</span>
+          <input id="f-supply" value="1000000000000000" inputmode="numeric">
+        </label>
+        <label>Graduation threshold <span class="muted">(raw WETH; 0.002 WETH = 2000000000000000)</span>
+          <input id="f-threshold" value="2000000000000000" inputmode="numeric">
+        </label>
+        <label>Config owner <span class="muted">(you — Creator of the Config)</span>
+          <input id="f-owner" placeholder="0x…" spellcheck="false">
+        </label>
+        <label>Partner fee recipient
+          <input id="f-partner" placeholder="0x…" spellcheck="false">
+        </label>
+        <label>Liquidity partner
+          <input id="f-lp" placeholder="0x…" spellcheck="false">
+        </label>
+        <label>Leftover receiver
+          <input id="f-leftover" placeholder="0x…" spellcheck="false">
+        </label>
+      </div>
+      <button type="submit" class="btn primary">Preview Config</button>
+      <span id="author-status" class="muted"></span>
+    </form>
+    <div id="preview-result" class="result" hidden></div>
+  </section>
+
+  <section>
+    <h2>3 · Quote a live curve</h2>
+    <p class="muted">Quote a buy or sell on a live V4 launch curve. The SDK verifies the
+    curve is bound to the reviewed factory and fee policy before answering.</p>
+    <form id="quote-form" class="inline-form">
+      <label>Curve address <input id="q-curve" placeholder="0x…" spellcheck="false" size="44"></label>
+      <label>Direction
+        <select id="q-dir"><option value="buy">buy</option><option value="sell">sell</option></select>
+      </label>
+      <label>Amount in (raw) <input id="q-amount" value="1000000000000000" inputmode="numeric"></label>
+      <button type="submit" class="btn">Get quote</button>
+    </form>
+    <div id="quote-result" class="result" hidden></div>
+  </section>
+
+  <section>
+    <h2>How a launch works</h2>
+    <ol class="steps">
+      <li><b>Config</b> — an immutable policy: curve, fees, vesting, LP locks, graduation. Author it above and review the calldata.</li>
+      <li><b>Issuance (ALC)</b> — the LaunchFactory mints your token on the curve. Trading opens on the bonding curve.</li>
+      <li><b>Trading</b> — buys and sells move along the curve until the graduation threshold is reached.</li>
+      <li><b>Graduation</b> — the curve migrates to a permanent pool (ARL): concentrated or compounding, with LP allocated per the Config.</li>
+      <li><b>Fees &amp; LP claims</b> — creators and partners claim fees and LP positions from the graduated pool under the Config's policy.</li>
+    </ol>
+    <p class="muted">Full flow: <a href="https://ammora-docs.vercel.app/guides/src-launch-readme" target="_blank" rel="noreferrer">launchpad guide</a> ·
+    fee sharing: <a href="https://ammora-docs.vercel.app/guides/fee-sharing" target="_blank" rel="noreferrer">fee-sharing guide</a> ·
+    vesting: <a href="https://ammora-docs.vercel.app/guides/vesting" target="_blank" rel="noreferrer">vesting guide</a> ·
+    SDK docs: <a href="https://docs.ammora.org/#launchpad-builder" target="_blank" rel="noreferrer">docs.ammora.org</a></p>
+  </section>
+</main>
+
+<footer>
+  <p>Ammora Pad · GIWA Sepolia testnet only · built with <code>@ammora-protocol/sdk@0.3.9</code> + viem ·
+  <a href="https://github.com/AmmoraLabs/ammora-examples" target="_blank" rel="noreferrer">examples repo</a> ·
+  read-only previews — no keys, no sends.</p>
+</footer>
+<script src="/app.js"></script>
+</body>
+</html>
